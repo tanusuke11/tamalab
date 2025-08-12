@@ -1,0 +1,35 @@
+/* Tailwind CSS directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Import Shoelace theme */
+@import '@shoelace-style/shoelace/dist/themes/light.css';
+@import '@shoelace-style/shoelace/dist/themes/dark.css';
+
+/* Custom utilities for Shoelace + Tailwind integration */
+.custom-button {
+  @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium;
+  background-color: var(--sl-color-primary-600);
+  color: var(--sl-color-neutral-0);
+  border: 1px solid var(--sl-color-primary-600);
+}
+
+.custom-button:hover {
+  background-color: var(--sl-color-primary-700);
+  border-color: var(--sl-color-primary-700);
+}
+
+/* Dark mode support */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Ensure Shoelace components work well with Tailwind */
+sl-button.w-full {
+  width: 100% !important;
+}
+
+sl-input.mb-4 {
+  margin-bottom: 1rem;
+}

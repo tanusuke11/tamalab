@@ -4,8 +4,12 @@
 @tailwind utilities;
 
 /* Import Shoelace theme */
-@import '@shoelace-style/shoelace/dist/themes/light.css';
-@import '@shoelace-style/shoelace/dist/themes/dark.css';
+@import "@shoelace-style/shoelace/dist/themes/light.css";
+@import "@shoelace-style/shoelace/dist/themes/dark.css";
+
+html {
+  overflow-y: scroll;
+}
 
 /* Custom utilities for Shoelace + Tailwind integration */
 .custom-button {

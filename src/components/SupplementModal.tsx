@@ -309,7 +309,7 @@ export default function SupplementModal({
 
             {/* 参考文献セクション */}
             {references.length > 0 && (
-              <div>
+              <div className="references-section">
                 <h3 className="text-lg font-semibold text-gray-800 mb-3">
                   📚 参考文献
                 </h3>

@@ -1,5 +1,6 @@
 import type { SupplementData } from "../utils/types";
 import { getReferences } from "../utils/dataParser";
+import type { ComponentChild, VNode } from "preact";
 
 interface ReferencesSectionProps {
   supplements: SupplementData[];
@@ -66,14 +67,28 @@ export default function ReferencesSection({
                 <div className="flex flex-wrap gap-1 mb-3">
                   {(reference.supplements || [reference.supplement])
                     .slice(0, 3)
-                    .map((supplement, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full"
-                      >
-                        {supplement}
-                      </span>
-                    ))}
+                    .map(
+                      (
+                        supplement:
+                          | string
+                          | number
+                          | bigint
+                          | boolean
+                          | object
+                          | ComponentChild[]
+                          | VNode<any>
+                          | null
+                          | undefined,
+                        idx: unknown
+                      ) => (
+                        <span
+                          key={idx}
+                          className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full"
+                        >
+                          {supplement}
+                        </span>
+                      )
+                    )}
                   {(reference.supplements || [reference.supplement]).length >
                     3 && (
                     <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">

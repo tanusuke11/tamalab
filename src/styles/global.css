@@ -33,9 +33,16 @@ body {
 #references .bg-white,
 #references .bg-white *,
 #references .bg-blue-50,
-#references .bg-blue-50 *,
-.fixed.inset-0 .border-gray-200.rounded-lg,
-.fixed.inset-0 .border-gray-200.rounded-lg * {
+#references .bg-blue-50 * {
+  font-family: "Inter", "Noto Sans JP", sans-serif !important;
+}
+
+/* 参考文献セクションのみ通常フォントを使用 */
+.references-section,
+.references-section *,
+.references-section h3,
+.references-section .border-gray-200.rounded-lg,
+.references-section .border-gray-200.rounded-lg * {
   font-family: "Inter", "Noto Sans JP", sans-serif !important;
 }
 

@@ -1,158 +1,168 @@
 import type { SupplementData } from './types';
 import { getRecommendationScore, getRecommendationColor } from './dataParser';
 
-// Plotly.jsの型定義
-export interface PlotlyData {
-  x: (number | string)[];
-  y: string[];
-  type: 'bar';
-  orientation: 'h';
-  name: string;
-  marker: {
-    color: string[];
-  };
-  hovertemplate?: string;
-  customdata?: any[];
+// Chart.jsの型定義
+export interface ChartData {
+  labels: string[];
+  datasets: {
+    label: string;
+    data: number[];
+    backgroundColor: string | string[];
+    borderColor?: string | string[];
+    borderWidth?: number;
+    supplementData?: SupplementData[];
+  }[];
 }
 
-export interface PlotlyLayout {
-  title: {
-    text: string;
-    font: {
-      size: number;
+export interface ChartOptions {
+  responsive: boolean;
+  maintainAspectRatio: boolean;
+  indexAxis?: 'x' | 'y';
+  plugins: {
+    title: {
+      display: boolean;
+      text: string;
+      font: {
+        size: number;
+      };
       color: string;
     };
+    legend: {
+      display: boolean;
+      position?: 'top' | 'bottom' | 'left' | 'right';
+    };
+    tooltip: {
+      callbacks?: {
+        label?: (context: any) => string;
+        afterLabel?: (context: any) => string;
+      };
+    };
   };
-  xaxis: {
-    title: string;
-    range: number[];
-    tickmode: string;
-    tickvals: number[];
-    ticktext: string[];
+  scales: {
+    x: {
+      title: {
+        display: boolean;
+        text: string;
+      };
+      min?: number;
+      max?: number;
+      ticks?: {
+        callback?: (value: any) => string;
+      };
+    };
+    y: {
+      title: {
+        display: boolean;
+        text: string;
+      };
+      min?: number;
+      max?: number;
+      ticks?: {
+        callback?: (value: any) => string;
+      };
+    };
   };
-  yaxis: {
-    title: string;
-    automargin: boolean;
-  };
-  margin: {
-    l: number;
-    r: number;
-    t: number;
-    b: number;
-  };
-  height: number;
-  plot_bgcolor: string;
-  paper_bgcolor: string;
-  font: {
-    family: string;
-    color: string;
-  };
-  hovermode: string;
-  showlegend: boolean;
-}
-
-export interface PlotlyConfig {
-  displayModeBar: boolean;
-  responsive: boolean;
-  locale: string;
+  onClick?: (event: any, elements: any[], chart: any) => void;
 }
 
 // 推奨度チャート用のデータを準備
 export function prepareRecommendationChartData(supplements: SupplementData[]): {
-  data: PlotlyData[];
-  layout: PlotlyLayout;
-  config: PlotlyConfig;
+  data: ChartData;
+  options: ChartOptions;
 } {
   // データの準備
   const femaleData = supplements.map(s => ({
     name: s.成分名,
     score: getRecommendationScore(s.推奨度_女性),
     level: s.推奨度_女性,
-    target: s.対象
-  })).filter(d => d.score > 0);
-
-  const maleData = supplements.map(s => ({
-    name: s.成分名,
-    score: getRecommendationScore(s.推奨度_男性),
-    level: s.推奨度_男性,
-    target: s.対象
+    target: s.対象,
+    supplement: s
   })).filter(d => d.score > 0);
 
   // 女性データをスコア順にソート
   femaleData.sort((a, b) => b.score - a.score);
 
-  const data: PlotlyData[] = [
-    {
-      x: femaleData.map(d => d.score),
-      y: femaleData.map(d => d.name),
-      type: 'bar',
-      orientation: 'h',
-      name: '女性',
-      marker: {
-        color: femaleData.map(d => getRecommendationColor(d.level))
-      },
-      hovertemplate: 
-        '<b>%{y}</b><br>' +
-        '推奨度: %{customdata.level}<br>' +
-        '対象: %{customdata.target}<br>' +
-        '<extra></extra>',
-      customdata: femaleData.map(d => ({
-        level: d.level,
-        target: d.target
-      }))
-    }
-  ];
+  const data: ChartData = {
+    labels: femaleData.map(d => d.name),
+    datasets: [
+      {
+        label: '女性',
+        data: femaleData.map(d => d.score),
+        backgroundColor: femaleData.map(d => getRecommendationColor(d.level)),
+        borderColor: femaleData.map(d => getRecommendationColor(d.level)),
+        borderWidth: 1,
+        supplementData: femaleData.map(d => d.supplement)
+      }
+    ]
+  };
 
-  const layout: PlotlyLayout = {
-    title: {
-      text: '妊活サプリメント推奨度サマリー（女性）',
-      font: {
-        size: 18,
+  const options: ChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: {
+      title: {
+        display: true,
+        text: '妊活サプリメント推奨度サマリー（女性）',
+        font: {
+          size: 18
+        },
         color: '#3C3633'
+      },
+      legend: {
+        display: false
+      },
+      tooltip: {
+        callbacks: {
+          label: (context: any) => {
+            const dataIndex = context.dataIndex;
+            const supplement = femaleData[dataIndex];
+            return `推奨度: ${supplement.level}`;
+          },
+          afterLabel: (context: any) => {
+            const dataIndex = context.dataIndex;
+            const supplement = femaleData[dataIndex];
+            return `対象: ${supplement.target}`;
+          }
+        }
       }
     },
-    xaxis: {
-      title: '推奨度スコア',
-      range: [0, 4.5],
-      tickmode: 'array',
-      tickvals: [1, 2, 3, 4],
-      ticktext: ['×', '△', '◯', '◎']
-    },
-    yaxis: {
-      title: '成分名',
-      automargin: true
-    },
-    margin: {
-      l: 150,
-      r: 50,
-      t: 80,
-      b: 50
-    },
-    height: Math.max(400, femaleData.length * 25 + 100),
-    plot_bgcolor: '#FDFBF6',
-    paper_bgcolor: '#FDFBF6',
-    font: {
-      family: 'Inter, Noto Sans JP, sans-serif',
-      color: '#3C3633'
-    },
-    hovermode: 'closest',
-    showlegend: false
+    scales: {
+      x: {
+        title: {
+          display: true,
+          text: '推奨度スコア'
+        },
+        min: 0,
+        max: 4.5,
+        ticks: {
+          callback: (value: any) => {
+            const scoreMap: { [key: number]: string } = {
+              1: '×',
+              2: '△',
+              3: '◯',
+              4: '◎'
+            };
+            return scoreMap[value] || value;
+          }
+        }
+      },
+      y: {
+        title: {
+          display: true,
+          text: '成分名'
+        }
+      }
+    }
   };
 
-  const config: PlotlyConfig = {
-    displayModeBar: false,
-    responsive: true,
-    locale: 'ja'
-  };
-
-  return { data, layout, config };
+  return { data, options };
 }
 
 // 男女比較チャート用のデータを準備
 export function prepareComparisonChartData(supplements: SupplementData[]): {
-  data: PlotlyData[];
-  layout: PlotlyLayout;
-  config: PlotlyConfig;
+  data: ChartData;
+  options: ChartOptions;
 } {
   // 男女共通のサプリメントのみを対象
   const commonSupplements = supplements.filter(s => 
@@ -165,95 +175,93 @@ export function prepareComparisonChartData(supplements: SupplementData[]): {
     getRecommendationScore(b.推奨度_女性) - getRecommendationScore(a.推奨度_女性)
   );
 
-  const data: PlotlyData[] = [
-    {
-      x: commonSupplements.map(s => getRecommendationScore(s.推奨度_女性)),
-      y: commonSupplements.map(s => s.成分名),
-      type: 'bar',
-      orientation: 'h',
-      name: '女性',
-      marker: {
-        color: commonSupplements.map(s => getRecommendationColor(s.推奨度_女性))
+  const data: ChartData = {
+    labels: commonSupplements.map(s => s.成分名),
+    datasets: [
+      {
+        label: '女性',
+        data: commonSupplements.map(s => getRecommendationScore(s.推奨度_女性)),
+        backgroundColor: '#EC4899',
+        borderColor: '#EC4899',
+        borderWidth: 1,
+        supplementData: commonSupplements
       },
-      hovertemplate: 
-        '<b>%{y}</b><br>' +
-        '女性推奨度: %{customdata.femaleLevel}<br>' +
-        '<extra></extra>',
-      customdata: commonSupplements.map(s => ({
-        femaleLevel: s.推奨度_女性,
-        maleLevel: s.推奨度_男性
-      }))
-    },
-    {
-      x: commonSupplements.map(s => -getRecommendationScore(s.推奨度_男性)),
-      y: commonSupplements.map(s => s.成分名),
-      type: 'bar',
-      orientation: 'h',
-      name: '男性',
-      marker: {
-        color: commonSupplements.map(s => getRecommendationColor(s.推奨度_男性))
-      },
-      hovertemplate: 
-        '<b>%{y}</b><br>' +
-        '男性推奨度: %{customdata.maleLevel}<br>' +
-        '<extra></extra>',
-      customdata: commonSupplements.map(s => ({
-        femaleLevel: s.推奨度_女性,
-        maleLevel: s.推奨度_男性
-      }))
-    }
-  ];
+      {
+        label: '男性',
+        data: commonSupplements.map(s => -getRecommendationScore(s.推奨度_男性)),
+        backgroundColor: '#3B82F6',
+        borderColor: '#3B82F6', 
+        borderWidth: 1,
+        supplementData: commonSupplements
+      }
+    ]
+  };
 
-  const layout: PlotlyLayout = {
-    title: {
-      text: '男女別推奨度比較（男女共通サプリメント）',
-      font: {
-        size: 18,
+  const options: ChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: {
+      title: {
+        display: true,
+        text: '男女別推奨度比較（男女共通サプリメント）',
+        font: {
+          size: 18
+        },
         color: '#3C3633'
+      },
+      legend: {
+        display: true,
+        position: 'bottom'
+      },
+      tooltip: {
+        callbacks: {
+          label: (context: any) => {
+            const dataIndex = context.dataIndex;
+            const supplement = commonSupplements[dataIndex];
+            const datasetLabel = context.dataset.label;
+            const value = Math.abs(context.parsed.x);
+            const level = datasetLabel === '女性' ? supplement.推奨度_女性 : supplement.推奨度_男性;
+            return `${datasetLabel}推奨度: ${level}`;
+          }
+        }
       }
     },
-    xaxis: {
-      title: '推奨度スコア（男性←→女性）',
-      range: [-4.5, 4.5],
-      tickmode: 'array',
-      tickvals: [-4, -3, -2, -1, 0, 1, 2, 3, 4],
-      ticktext: ['◎', '◯', '△', '×', '0', '×', '△', '◯', '◎']
-    },
-    yaxis: {
-      title: '成分名',
-      automargin: true
-    },
-    margin: {
-      l: 150,
-      r: 50,
-      t: 80,
-      b: 50
-    },
-    height: Math.max(400, commonSupplements.length * 30 + 100),
-    plot_bgcolor: '#FDFBF6',
-    paper_bgcolor: '#FDFBF6',
-    font: {
-      family: 'Inter, Noto Sans JP, sans-serif',
-      color: '#3C3633'
-    },
-    hovermode: 'closest',
-    showlegend: true
+    scales: {
+      x: {
+        title: {
+          display: true,
+          text: '推奨度スコア（男性←→女性）'
+        },
+        min: -4.5,
+        max: 4.5,
+        ticks: {
+          callback: (value: any) => {
+            const scoreMap: { [key: number]: string } = {
+              '-4': '◎', '-3': '◯', '-2': '△', '-1': '×',
+              '0': '0',
+              '1': '×', '2': '△', '3': '◯', '4': '◎'
+            };
+            return scoreMap[value] || value;
+          }
+        }
+      },
+      y: {
+        title: {
+          display: true,
+          text: '成分名'
+        }
+      }
+    }
   };
 
-  const config: PlotlyConfig = {
-    displayModeBar: false,
-    responsive: true,
-    locale: 'ja'
-  };
-
-  return { data, layout, config };
+  return { data, options };
 }
 
 // エビデンススコアチャート用のデータを準備
 export function prepareEvidenceScoreChartData(supplements: SupplementData[]): {
-  data: PlotlyData[];
-  layout: PlotlyLayout;
-  config: PlotlyConfig;
+  data: ChartData;
+  options: ChartOptions;
 } {
   // エビデンススコアが0より大きいサプリメントのみを対象
   const supplementsWithEvidence = supplements.filter(s => 
@@ -265,101 +273,82 @@ export function prepareEvidenceScoreChartData(supplements: SupplementData[]): {
     b.エビデンススコア_女性 - a.エビデンススコア_女性
   );
 
-  const data: PlotlyData[] = [
-    {
-      x: supplementsWithEvidence.map(s => s.エビデンススコア_女性),
-      y: supplementsWithEvidence.map(s => s.成分名),
-      type: 'bar',
-      orientation: 'h',
-      name: '女性',
-      marker: {
-        color: '#EC4899' // ピンク色
-      },
-      hovertemplate: 
-        '<b>%{y}</b><br>' +
-        '女性エビデンススコア: %{x}<br>' +
-        '対象: %{customdata.target}<br>' +
-        '<extra></extra>',
-      customdata: supplementsWithEvidence.map(s => ({
-        target: s.対象,
-        femaleScore: s.エビデンススコア_女性,
-        maleScore: s.エビデンススコア_男性
-      }))
-    },
-    {
-      x: supplementsWithEvidence.map(s => s.エビデンススコア_男性),
-      y: supplementsWithEvidence.map(s => s.成分名),
-      type: 'bar',
-      orientation: 'h',
-      name: '男性',
-      marker: {
-        color: '#3B82F6' // ブルー色
-      },
-      hovertemplate: 
-        '<b>%{y}</b><br>' +
-        '男性エビデンススコア: %{x}<br>' +
-        '対象: %{customdata.target}<br>' +
-        '<extra></extra>',
-      customdata: supplementsWithEvidence.map(s => ({
-        target: s.対象,
-        femaleScore: s.エビデンススコア_女性,
-        maleScore: s.エビデンススコア_男性
-      }))
-    }
-  ];
-
   const maxScore = Math.max(...supplementsWithEvidence.flatMap(s => [s.エビデンススコア_女性, s.エビデンススコア_男性]));
   const range = Math.ceil(maxScore * 1.1);
 
-  const layout: PlotlyLayout = {
-    title: {
-      text: 'エビデンススコア比較（男女別）',
-      font: {
-        size: 18,
+  const data: ChartData = {
+    labels: supplementsWithEvidence.map(s => s.成分名),
+    datasets: [
+      {
+        label: '女性',
+        data: supplementsWithEvidence.map(s => s.エビデンススコア_女性),
+        backgroundColor: '#EC4899',
+        borderColor: '#EC4899',
+        borderWidth: 1,
+        supplementData: supplementsWithEvidence
+      },
+      {
+        label: '男性',
+        data: supplementsWithEvidence.map(s => s.エビデンススコア_男性),
+        backgroundColor: '#3B82F6',
+        borderColor: '#3B82F6',
+        borderWidth: 1,
+        supplementData: supplementsWithEvidence
+      }
+    ]
+  };
+
+  const options: ChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: {
+      title: {
+        display: true,
+        text: 'エビデンススコア比較（男女別）',
+        font: {
+          size: 18
+        },
         color: '#3C3633'
+      },
+      legend: {
+        display: true,
+        position: 'bottom'
+      },
+      tooltip: {
+        callbacks: {
+          label: (context: any) => {
+            const dataIndex = context.dataIndex;
+            const supplement = supplementsWithEvidence[dataIndex];
+            const datasetLabel = context.dataset.label;
+            const score = datasetLabel === '女性' ? supplement.エビデンススコア_女性 : supplement.エビデンススコア_男性;
+            return `${datasetLabel}エビデンススコア: ${score}`;
+          },
+          afterLabel: (context: any) => {
+            const dataIndex = context.dataIndex;
+            const supplement = supplementsWithEvidence[dataIndex];
+            return `対象: ${supplement.対象}`;
+          }
+        }
       }
     },
-    xaxis: {
-      title: 'エビデンススコア',
-      range: [0, range],
-      tickmode: 'linear',
-      tick0: 0,
-      dtick: Math.ceil(range / 5),
-      ticktext: [],
-      tickvals: []
-    },
-    yaxis: {
-      title: '成分名',
-      automargin: true
-    },
-    margin: {
-      l: 150,
-      r: 50,
-      t: 80,
-      b: 50
-    },
-    height: Math.max(400, supplementsWithEvidence.length * 25 + 100),
-    plot_bgcolor: '#FDFBF6',
-    paper_bgcolor: '#FDFBF6',
-    font: {
-      family: 'Inter, Noto Sans JP, sans-serif',
-      color: '#3C3633'
-    },
-    hovermode: 'closest',
-    showlegend: true,
-    legend: {
-      orientation: 'h',
-      x: 0.5,
-      xanchor: 'center',
-      y: -0.1
+    scales: {
+      x: {
+        title: {
+          display: true,
+          text: 'エビデンススコア'
+        },
+        min: 0,
+        max: range
+      },
+      y: {
+        title: {
+          display: true,
+          text: '成分名'
+        }
+      }
     }
   };
 
-  const config: PlotlyConfig = {
-    displayModeBar: false,
-    responsive: true,
-    locale: 'ja'
-  };
-
-  return { data, layout, config };
+  return { data, options };
 }

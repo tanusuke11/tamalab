@@ -11,41 +11,53 @@ export default function RecommendationChart({
   supplements,
   onSupplementClick,
 }: RecommendationChartProps) {
-  const chartRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<HTMLCanvasElement>(null);
+  const chartInstanceRef = useRef<any>(null);
 
   useEffect(() => {
     if (!chartRef.current || supplements.length === 0) return;
 
-    // 動的にPlotly.jsを読み込み
-    const loadPlotly = async () => {
+    // 動的にChart.jsを読み込み
+    const loadChart = async () => {
       try {
-        const Plotly = await import("plotly.js-dist-min");
-        const { data, layout, config } =
-          prepareEvidenceScoreChartData(supplements);
+        const { Chart, registerables } = await import("chart.js");
+        Chart.register(...registerables);
 
-        await Plotly.newPlot(chartRef.current, data, layout, config);
+        const { data, options } = prepareEvidenceScoreChartData(supplements);
+
+        // 既存のチャートインスタンスを破棄
+        if (chartInstanceRef.current) {
+          chartInstanceRef.current.destroy();
+        }
 
         // クリックイベントの設定
         if (onSupplementClick) {
-          chartRef.current.on("plotly_click", function (eventData: any) {
-            const pointIndex = eventData.points[0]?.pointIndex;
-            if (pointIndex !== undefined) {
-              // どちらのデータ系列でも同じy値（成分名）を使用
-              const supplementName = data[0].y[pointIndex];
-              const supplement = supplements.find(
-                (s) => s.成分名 === supplementName
+          options.onClick = (event: any, elements: any[], chart: any) => {
+            if (elements.length > 0) {
+              const elementIndex = elements[0].index;
+              const supplementsWithEvidence = supplements.filter(s => 
+                s.エビデンススコア_女性 > 0 || s.エビデンススコア_男性 > 0
               );
+              const supplement = supplementsWithEvidence[elementIndex];
               if (supplement) {
                 onSupplementClick(supplement);
               }
             }
-          });
+          };
         }
+
+        // チャートを作成
+        chartInstanceRef.current = new Chart(chartRef.current, {
+          type: 'bar',
+          data: data,
+          options: options
+        });
+
       } catch (error) {
-        console.error("Failed to load Plotly.js:", error);
+        console.error("Failed to load Chart.js:", error);
         // フォールバック表示
-        if (chartRef.current) {
-          chartRef.current.innerHTML = `
+        if (chartRef.current && chartRef.current.parentElement) {
+          chartRef.current.parentElement.innerHTML = `
             <div class="p-8 text-center text-gray-500">
               <p>チャートの読み込みに失敗しました</p>
               <p class="text-sm mt-2">ブラウザを更新してお試しください</p>
@@ -55,12 +67,13 @@ export default function RecommendationChart({
       }
     };
 
-    loadPlotly();
+    loadChart();
 
     // クリーンアップ
     return () => {
-      if (chartRef.current && (window as any).Plotly) {
-        (window as any).Plotly.purge(chartRef.current);
+      if (chartInstanceRef.current) {
+        chartInstanceRef.current.destroy();
+        chartInstanceRef.current = null;
       }
     };
   }, [supplements, onSupplementClick]);
@@ -75,13 +88,13 @@ export default function RecommendationChart({
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
-          <div
+          <canvas
             ref={chartRef}
-            className="w-full min-h-[400px]"
+            className="w-full"
             style={{
-              minHeight: `${Math.max(400, supplements.length * 25 + 100)}px`,
+              height: `${Math.max(400, supplements.length * 25 + 100)}px`,
             }}
-          ></div>
+          ></canvas>
         </div>
 
         <div className="mt-4 text-sm text-gray-500">

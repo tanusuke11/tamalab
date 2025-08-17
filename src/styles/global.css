@@ -1,3 +1,12 @@
+/* Custom font import */
+@font-face {
+  font-family: "NatsumeMoji";
+  src: url("/src/fonts/natumemoji.woff2") format("woff2");
+  font-display: swap;
+  font-weight: normal;
+  font-style: normal;
+}
+
 /* Tailwind CSS directives */
 @tailwind base;
 @tailwind components;
@@ -9,6 +18,25 @@
 
 html {
   overflow-y: scroll;
+  font-family: "NatsumeMoji", cursive, "Inter", "Noto Sans JP", sans-serif !important;
+}
+
+body {
+  font-family: "NatsumeMoji", cursive, "Inter", "Noto Sans JP", sans-serif !important;
+}
+
+* {
+  font-family: "NatsumeMoji", cursive, "Inter", "Noto Sans JP", sans-serif !important;
+}
+
+/* 参考文献カードは通常フォントを使用 */
+#references .bg-white,
+#references .bg-white *,
+#references .bg-blue-50,
+#references .bg-blue-50 *,
+.fixed.inset-0 .border-gray-200.rounded-lg,
+.fixed.inset-0 .border-gray-200.rounded-lg * {
+  font-family: "Inter", "Noto Sans JP", sans-serif !important;
 }
 
 /* Custom utilities for Shoelace + Tailwind integration */

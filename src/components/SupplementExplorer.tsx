@@ -82,7 +82,7 @@ export default function SupplementExplorer({
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-800 mb-2">
-            🔍 成分エクスプローラー
+            🔍 各成分の詳細
           </h2>
           <p className="text-gray-600 mb-4">
             推奨度レベル別に整理されたサプリメント成分一覧

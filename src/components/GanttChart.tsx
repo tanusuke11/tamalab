@@ -35,7 +35,7 @@ export default function GanttChart({
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "推奨":
-        return "✓";
+        return "◯";
       case "中止":
         return "×";
       case "医師相談必要":
@@ -80,16 +80,16 @@ export default function GanttChart({
       <div className="max-w-7xl mx-auto">
         <div className="mb-6">
           <h2 className="text-3xl font-bold text-gray-800 mb-2">
-            📅 妊活ステージ別服用計画
+            📅 服用時期ガイド
           </h2>
           <p className="text-gray-600 mb-4">
-            各妊活ステージにおけるサプリメントの服用推奨状況
+            体外・顕微授精周期に焦点をあてたサプリメントの服用推奨時期
           </p>
 
           {/* 凡例 */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-4 text-sm">
-              <span className="font-medium text-gray-700">服用状況：</span>
+              <span className="font-medium text-gray-700">服用推奨時期：</span>
               <div className="flex items-center gap-2">
                 <div
                   className="w-4 h-4 rounded"
@@ -143,7 +143,7 @@ export default function GanttChart({
                     成分名
                   </th>
                   <th className="px-4 py-3 text-left font-semibold text-gray-800 min-w-[60px]">
-                    服用
+                    時間帯
                   </th>
                   {stages.map((stage) => (
                     <th

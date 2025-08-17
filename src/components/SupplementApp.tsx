@@ -7,6 +7,7 @@ import {
 } from "../utils/dataParser";
 
 import Header from "./Header";
+import TableOfContents from "./TableOfContents";
 import IntroSection from "./IntroSection";
 import FilterButtons from "./FilterButtons";
 import RecommendationChart from "./RecommendationChart";
@@ -14,6 +15,7 @@ import GanttChart from "./GanttChart";
 import SupplementExplorer from "./SupplementExplorer";
 import SupplementModal from "./SupplementModal";
 import ReferencesSection from "./ReferencesSection";
+import ScrollToTopButton from "./ScrollToTopButton";
 
 export default function SupplementApp() {
   const [supplements, setSupplements] = useState<SupplementData[]>([]);
@@ -93,10 +95,8 @@ export default function SupplementApp() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-500 mx-auto mb-8"></div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">
-            レポートを読み込んでいます
-          </h2>
-          <p className="text-gray-600">サプリメントデータを解析中...</p>
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">ロード中</h2>
+          <p className="text-gray-600">データを解析中...</p>
         </div>
       </div>
     );
@@ -128,11 +128,16 @@ export default function SupplementApp() {
       {/* ヘッダー */}
       <Header />
 
+      {/* 目次セクション */}
+      <TableOfContents />
+
       {/* はじめにセクション */}
-      <IntroSection />
+      <div id="intro">
+        <IntroSection />
+      </div>
 
       {/* フィルターセクション */}
-      <div className="mt-8 px-4 ">
+      <div id="filters" className="mt-8 px-4 ">
         <div className="max-w-6xl mx-auto">
           <FilterButtons
             filters={filters}
@@ -143,36 +148,33 @@ export default function SupplementApp() {
       </div>
 
       {/* 推奨度チャート */}
-      <RecommendationChart
-        supplements={filteredSupplements}
-        onSupplementClick={handleSupplementClick}
-      />
+      <div id="recommendation-chart">
+        <RecommendationChart
+          supplements={filteredSupplements}
+          onSupplementClick={handleSupplementClick}
+        />
+      </div>
 
       {/* ガントチャート */}
-      <GanttChart
-        supplements={filteredSupplements}
-        onSupplementClick={handleSupplementClick}
-      />
-
-      {/* フィルターセクション */}
-      <div className="mt-8 px-4 ">
-        <div className="max-w-6xl mx-auto">
-          <FilterButtons
-            filters={filters}
-            onFilterChange={handleFilterChange}
-            categories={categories}
-          />
-        </div>
+      <div id="gantt-chart">
+        <GanttChart
+          supplements={filteredSupplements}
+          onSupplementClick={handleSupplementClick}
+        />
       </div>
 
       {/* サプリメントエクスプローラー */}
-      <SupplementExplorer
-        supplements={filteredSupplements}
-        onSupplementClick={handleSupplementClick}
-      />
+      <div id="explorer">
+        <SupplementExplorer
+          supplements={filteredSupplements}
+          onSupplementClick={handleSupplementClick}
+        />
+      </div>
 
       {/* 参考文献セクション */}
-      <ReferencesSection supplements={filteredSupplements} />
+      <div id="references">
+        <ReferencesSection supplements={filteredSupplements} />
+      </div>
 
       {/* モーダル */}
       <SupplementModal
@@ -181,12 +183,15 @@ export default function SupplementApp() {
         onClose={handleCloseModal}
       />
 
+      {/* スクロールトップボタン */}
+      <ScrollToTopButton />
+
       {/* フッター */}
       <footer className="py-12 px-4 bg-gray-800 text-white">
         <div className="max-w-6xl mx-auto text-center">
-          <h3 className="text-xl font-semibold mb-4">妊活サプリナビ</h3>
+          <h3 className="text-xl font-semibold mb-4">たまラボ</h3>
           <p className="text-gray-300 mb-6">
-            科学的エビデンスに基づく妊活サプリメント情報を提供しています
+            不妊治療中の夫婦のための、妊活サプリナビ。エビデンスレベル、推奨度、服用ガイドを見える化して提供します。
           </p>
 
           <div className="border-t border-gray-700 pt-6 text-sm text-gray-400">
@@ -212,7 +217,7 @@ export default function SupplementApp() {
 
             <p className="mb-2">
               ⚠️
-              本レポートは情報提供を目的としており、医学的アドバイスの代替ではありません。
+              本レポートは情報分析を目的としており、医学的アドバイスの代替ではありません。
             </p>
             <p>サプリメント摂取前には必ず医師にご相談ください。</p>
           </div>

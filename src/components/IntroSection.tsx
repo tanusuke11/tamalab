@@ -11,9 +11,7 @@ export default function IntroSection() {
             className="flex items-center justify-between cursor-pointer"
             onClick={() => setIsExpanded(!isExpanded)}
           >
-            <h2 className="text-2xl font-bold text-gray-800">
-              📊 本サイトについて
-            </h2>
+            <h2 className="text-2xl font-bold text-gray-800">👶 はじめに</h2>
             <button className="text-2xl text-blue-600 hover:text-blue-800 transition-colors">
               {isExpanded ? "−" : "+"}
             </button>
@@ -26,8 +24,7 @@ export default function IntroSection() {
                   🎯 このサイトの目的
                 </h3>
                 <p className="leading-relaxed">
-                  このサイトは、妊活に関連するサプリメント成分について、
-                  科学的エビデンスに基づいた推奨度と服用ガイドラインを提供します。
+                  不妊治療、主に生殖補助医療を行っている夫婦向けに、妊娠・出産に必要と思われるサプリメント成分を調査しています。科学的エビデンスに基づいた推奨度と服用ガイドラインを提供します。
                   医師との相談の補助資料として活用してください。
                 </p>
               </div>
@@ -59,7 +56,7 @@ export default function IntroSection() {
                         <strong className="text-teal-600">推奨</strong>
                         <p className="text-sm mt-1">
                           中程度以上のエビデンスがあり、
-                          リスクを上回るベネフィットが期待できる成分
+                          リスクを上回る効果が期待できる成分
                         </p>
                       </div>
                     </div>
@@ -88,16 +85,15 @@ export default function IntroSection() {
                 </h3>
                 <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
                   <ul className="list-disc list-inside space-y-2 text-sm">
-                    <li>このレポートは医学的アドバイスの代替ではありません</li>
+                    <li>
+                      このサイトの情報は医学的アドバイスの代替ではありません
+                    </li>
                     <li>サプリメント摂取前には必ず医師に相談してください</li>
                     <li>
                       個人の健康状態や既往歴により推奨度は変わる場合があります
                     </li>
                     <li>
                       妊娠中・授乳中の摂取については特に慎重な判断が必要です
-                    </li>
-                    <li>
-                      エビデンスは日々更新されるため、最新情報の確認を心がけてください
                     </li>
                   </ul>
                 </div>

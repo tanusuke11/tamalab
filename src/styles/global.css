@@ -1,7 +1,7 @@
 /* Custom font import */
 @font-face {
-  font-family: "AnzuMoji";
-  src: url("/src/fonts/anzumoji.woff2") format("woff2");
+  font-family: "NatumeMoji";
+  src: url("/src/fonts/natumemoji.woff2") format("woff2");
   font-display: swap;
   font-weight: normal;
   font-style: normal;
@@ -18,15 +18,15 @@
 
 html {
   overflow-y: scroll;
-  font-family: "AnzuMoji", cursive, "Inter", "Noto Sans JP", sans-serif !important;
+  font-family: "NatumeMoji", cursive, "Inter", "Noto Sans JP", sans-serif !important;
 }
 
 body {
-  font-family: "AnzuMoji", cursive, "Inter", "Noto Sans JP", sans-serif !important;
+  font-family: "NatumeMoji", cursive, "Inter", "Noto Sans JP", sans-serif !important;
 }
 
 * {
-  font-family: "AnzuMoji", cursive, "Inter", "Noto Sans JP", sans-serif !important;
+  font-family: "NatumeMoji", cursive, "Inter", "Noto Sans JP", sans-serif !important;
 }
 
 /* 参考文献カードは通常フォントを使用 */

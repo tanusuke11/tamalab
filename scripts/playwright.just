@@ -1,0 +1,27 @@
+# Playwright test and video recording automation
+
+# Run recording test and generate GIF
+record:
+    npx playwright test tests/recording.spec.ts --headed --project=chromium
+
+# Convert latest webm video to GIF
+webm-to-gif video_path:
+    ffmpeg -i {{video_path}} -vf "fps=10,scale=1024:-1:flags=lanczos" -c:v gif output.gif
+
+# Find and convert latest test video
+convert-latest-video:
+    #!/bin/bash
+    LATEST_VIDEO=$(find tests/test-results/ -name "*.webm" | head -1)
+    if [ -n "$LATEST_VIDEO" ]; then
+        echo "Converting: $LATEST_VIDEO"
+        ffmpeg -i "$LATEST_VIDEO" -vf "fps=10,scale=1024:-1:flags=lanczos" -c:v gif tamalab-latest-recording.gif
+        echo "GIF created"
+    else
+        echo "No video files found"
+    fi
+
+# Clean up test results
+clean-results:
+    rm -rf tests/test-results/
+    rm -rf tests/playwright-report/
+    rm -f *.gif

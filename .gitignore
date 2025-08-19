@@ -87,6 +87,12 @@ cache/
 .aiexclude
 .copilotignore
 
+
+# Playwright
+playwright-report
+test-results
+*.gif
+
 # User Managed Files
 .archive/
 MEMO.md

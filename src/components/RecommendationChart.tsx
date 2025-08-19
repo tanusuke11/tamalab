@@ -35,8 +35,9 @@ export default function RecommendationChart({
           options.onClick = (event: any, elements: any[], chart: any) => {
             if (elements.length > 0) {
               const elementIndex = elements[0].index;
-              const supplementsWithEvidence = supplements.filter(s => 
-                s.エビデンススコア_女性 > 0 || s.エビデンススコア_男性 > 0
+              const supplementsWithEvidence = supplements.filter(
+                (s) =>
+                  s.エビデンススコア_女性 > 0 || s.エビデンススコア_男性 > 0
               );
               const supplement = supplementsWithEvidence[elementIndex];
               if (supplement) {
@@ -48,11 +49,10 @@ export default function RecommendationChart({
 
         // チャートを作成
         chartInstanceRef.current = new Chart(chartRef.current, {
-          type: 'bar',
+          type: "bar",
           data: data,
-          options: options
+          options: options,
         });
-
       } catch (error) {
         console.error("Failed to load Chart.js:", error);
         // フォールバック表示

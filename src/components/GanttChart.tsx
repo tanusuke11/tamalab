@@ -1,5 +1,8 @@
 import type { SupplementData, PregnancyStage } from "../utils/types";
-import { getUsageStatusColor, getRecommendationColor } from "../utils/dataParser";
+import {
+  getUsageStatusColor,
+  getRecommendationColor,
+} from "../utils/dataParser";
 
 interface GanttChartProps {
   supplements: SupplementData[];
@@ -134,45 +137,6 @@ export default function GanttChart({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-4 text-sm">
-              <span className="font-medium text-gray-700">推奨度バッジ：</span>
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold"
-                  style={{ backgroundColor: "#4A90E2" }}
-                >
-                  ◎
-                </div>
-                <span>強く推奨</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold"
-                  style={{ backgroundColor: "#50E3C2" }}
-                >
-                  ◯
-                </div>
-                <span>推奨</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold"
-                  style={{ backgroundColor: "#F5A623" }}
-                >
-                  △
-                </div>
-                <span>要検討</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold"
-                  style={{ backgroundColor: "#D0021B" }}
-                >
-                  ×
-                </div>
-                <span>非推奨</span>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-4 text-sm">
               <span className="font-medium text-gray-700">対象：</span>
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 rounded bg-green-50 border border-green-200"></div>
@@ -225,33 +189,6 @@ export default function GanttChart({
                         <span className="font-medium text-gray-800">
                           {supplement.成分名}
                         </span>
-                        
-                        {/* 女性推奨度バッジ */}
-                        {supplement.推奨度_女性 && supplement.推奨度_女性 !== "-" && (
-                          <div
-                            className="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-xs font-bold"
-                            style={{
-                              backgroundColor: getRecommendationColor(supplement.推奨度_女性),
-                            }}
-                            title={`女性推奨度: ${supplement.推奨度_女性}`}
-                          >
-                            {getRecommendationIcon(supplement.推奨度_女性)}
-                          </div>
-                        )}
-                        
-                        {/* 男性推奨度バッジ（男女共通または男性向けの場合のみ表示） */}
-                        {(supplement.対象 === "男女共通" || supplement.対象 === "男性向け") && 
-                         supplement.推奨度_男性 && supplement.推奨度_男性 !== "-" && (
-                          <div
-                            className="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-xs font-bold border-2 border-white"
-                            style={{
-                              backgroundColor: getRecommendationColor(supplement.推奨度_男性),
-                            }}
-                            title={`男性推奨度: ${supplement.推奨度_男性}`}
-                          >
-                            {getRecommendationIcon(supplement.推奨度_男性)}
-                          </div>
-                        )}
                       </div>
                     </td>
 

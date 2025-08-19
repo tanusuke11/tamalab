@@ -54,6 +54,7 @@ export default function TableOfContents() {
           {sections.map((section, index) => (
             <div
               key={section.id}
+              id={`toc-${section.id}`}
               className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer p-6 border-l-4 border-yellow-400"
               onClick={() => scrollToSection(section.id)}
             >

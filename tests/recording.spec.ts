@@ -110,11 +110,11 @@ test("Record localhost:3000 operations", async ({ page }) => {
   await smoothScrollTo(
     page,
     scrollHeight,
-    4000,
+    3000,
     0,
     ".fixed.inset-0 .overflow-y-auto"
   );
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(100);
 });
 
 test.afterAll(async () => {
@@ -151,9 +151,15 @@ test.afterAll(async () => {
     if (videoPath && fs.existsSync(videoPath)) {
       console.log(`Converting: ${videoPath}`);
       const outputGif = "tamalab-recording.gif";
+      const palettePath = "/tmp/palette.png";
 
-      const ffmpegCommand = `ffmpeg -y -i "${videoPath}" -vf "fps=10,scale=1024:-1:flags=lanczos" -c:v gif "${outputGif}"`;
-      execSync(ffmpegCommand, { stdio: "inherit" });
+      // パレット生成
+      const ffmpegPaletteCmd = `ffmpeg -y -i "${videoPath}" -vf "fps=10,scale=1280:-1:flags=lanczos,palettegen" "${palettePath}"`;
+      execSync(ffmpegPaletteCmd, { stdio: "inherit" });
+
+      // GIF生成
+      const ffmpegGifCmd = `ffmpeg -y -i "${videoPath}" -i "${palettePath}" -filter_complex "fps=10,scale=1280:-1:flags=lanczos[x];[x][1:v]paletteuse" "${outputGif}"`;
+      execSync(ffmpegGifCmd, { stdio: "inherit" });
 
       console.log(`GIF created: ${outputGif}`);
     } else {

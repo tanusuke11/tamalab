@@ -14,7 +14,8 @@ convert-latest-video:
     LATEST_VIDEO=$(find tests/test-results/ -name "*.webm" | head -1)
     if [ -n "$LATEST_VIDEO" ]; then
         echo "Converting: $LATEST_VIDEO"
-        ffmpeg -i "$LATEST_VIDEO" -vf "fps=10,scale=1024:-1:flags=lanczos" -c:v gif tamalab-latest-recording.gif
+        ffmpeg -i "$LATEST_VIDEO" -vf "fps=10,scale=1024:-1:flags=lanczos,palettegen" -y /tmp/palette.png
+        ffmpeg -i "$LATEST_VIDEO" -i /tmp/palette.png -filter_complex "fps=10,scale=1024:-1:flags=lanczos[x];[x][1:v]paletteuse" -y tamalab-latest-recording.gif
         echo "GIF created"
     else
         echo "No video files found"

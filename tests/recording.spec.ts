@@ -162,6 +162,34 @@ test.afterAll(async () => {
       execSync(ffmpegGifCmd, { stdio: "inherit" });
 
       console.log(`GIF created: ${outputGif}`);
+
+      // GIF圧縮処理（画質を保持しつつファイルサイズを削減）
+      try {
+        console.log("Compressing GIF...");
+        const compressedGif = "tamalab-recording-compressed.gif";
+        
+        // gifsicleを使用した高品質圧縮
+        const gifsicleCmd = `gifsicle -O3 --lossy=30 --colors=256 "${outputGif}" -o "${compressedGif}"`;
+        execSync(gifsicleCmd, { stdio: "inherit" });
+        
+        // 圧縮結果を確認
+        const originalSize = fs.statSync(outputGif).size;
+        const compressedSize = fs.statSync(compressedGif).size;
+        const compressionRatio = ((originalSize - compressedSize) / originalSize * 100).toFixed(1);
+        
+        console.log(`Original size: ${(originalSize / 1024 / 1024).toFixed(2)}MB`);
+        console.log(`Compressed size: ${(compressedSize / 1024 / 1024).toFixed(2)}MB`);
+        console.log(`Compression ratio: ${compressionRatio}%`);
+        console.log(`Compressed GIF created: ${compressedGif}`);
+        
+        // 元のGIFを削除して圧縮版にリネーム
+        fs.unlinkSync(outputGif);
+        fs.renameSync(compressedGif, outputGif);
+        console.log(`Final GIF: ${outputGif}`);
+        
+      } catch (compressionError) {
+        console.warn("GIF compression failed, keeping original:", compressionError);
+      }
     } else {
       console.log("No video files found for conversion");
     }

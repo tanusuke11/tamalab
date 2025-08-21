@@ -48,11 +48,13 @@ export default function RecommendationChart({
         }
 
         // チャートを作成
-        chartInstanceRef.current = new Chart(chartRef.current, {
-          type: "bar",
-          data: data,
-          options: options,
-        });
+        if (chartRef.current) {
+          chartInstanceRef.current = new Chart(chartRef.current, {
+            type: "bar",
+            data: data,
+            options: options,
+          });
+        }
       } catch (error) {
         console.error("Failed to load Chart.js:", error);
         // フォールバック表示

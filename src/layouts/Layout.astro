@@ -47,6 +47,19 @@ const {
     /> -->
 
     <title>{title}</title>
+
+    <!-- Google Analytics 4 -->
+    {import.meta.env.PROD && (
+      <>
+        <script type="text/partytown" async src="https://www.googletagmanager.com/gtag/js?id=G-G5BZ7V3SBM"></script>
+        <script type="text/partytown">
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-G5BZ7V3SBM');
+        </script>
+      </>
+    )}
   </head>
   <body>
     <div id="app" class="min-h-screen" style="background-color: #FDFBF6;">

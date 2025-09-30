@@ -11,7 +11,7 @@ export default function TableOfContents() {
       description: "対象、推奨度、カテゴリでの絞り込み",
     },
     {
-      id: "recommendation-chart",
+      id: "evidence-score",
       title: "エビデンススコア",
       description: "各成分の科学的根拠の強さを数値化",
     },

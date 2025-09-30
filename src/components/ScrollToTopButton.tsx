@@ -40,7 +40,7 @@ export default function ScrollToTopButton() {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 flex items-center justify-center group"
+      className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 flex items-center justify-center group"
       style={{
         backgroundColor: "#FFDD00",
         // borderColor: "#3c3633",

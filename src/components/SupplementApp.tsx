@@ -16,6 +16,7 @@ import SupplementExplorer from "./SupplementExplorer";
 import SupplementModal from "./SupplementModal";
 import ReferencesSection from "./ReferencesSection";
 import ScrollToTopButton from "./ScrollToTopButton";
+import HamburgerMenu from "./HamburgerMenu";
 
 export default function SupplementApp() {
   const [supplements, setSupplements] = useState<SupplementData[]>([]);
@@ -124,7 +125,10 @@ export default function SupplementApp() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div id="top" className="min-h-screen">
+      {/* ハンバーガーメニュー */}
+      <HamburgerMenu />
+
       {/* ヘッダー */}
       <Header />
 
@@ -147,15 +151,15 @@ export default function SupplementApp() {
         </div>
       </div>
 
-      {/* 推奨度チャート */}
-      <div id="recommendation-chart">
+      {/* エビデンススコア */}
+      <div id="evidence-score">
         <RecommendationChart
           supplements={filteredSupplements}
           onSupplementClick={handleSupplementClick}
         />
       </div>
 
-      {/* ガントチャート */}
+      {/* 服用時期ガントチャート */}
       <div id="gantt-chart">
         <GanttChart
           supplements={filteredSupplements}

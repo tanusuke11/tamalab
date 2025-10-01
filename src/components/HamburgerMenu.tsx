@@ -91,7 +91,7 @@ const DrawerMenu = ({ isOpen, onClose }: DrawerProps) => {
                 <button
                   key={item.href}
                   onClick={() => handleLinkClick(item.href)}
-                  class="flex items-center gap-3 w-full text-left py-4 text-gray-800 hover:bg-black hover:bg-opacity-10 rounded-lg transition-colors duration-200 font-medium"
+                  class="flex items-center gap-3 w-full text-left px-8 py-4 text-gray-800 hover:bg-black hover:bg-opacity-10 rounded-lg transition-colors duration-200 font-medium"
                 >
                   {item.isImage ? (
                     <img

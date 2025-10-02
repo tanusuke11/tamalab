@@ -79,13 +79,13 @@ yarn-error.log*
 .cache/
 cache/
 
-# Dotfiles in project root (managed via subtree)
-.claude/
-.gemini/
-.github/
-.vscode/
-.aiexclude
+# AI Agent configs (managed by submodule)
+.vscode
+.claude
+.gemini
+.codex
 .copilotignore
+.aiexclude
 
 
 # Playwright

@@ -1,0 +1,3 @@
+[submodule ".dotfile-ai-agent"]
+	path = .dotfile-ai-agent
+	url = https://github.com/tanusuke11/dotfile-ai-agent

@@ -103,7 +103,8 @@ export default function GanttChart({
             📅 服用時期ガイド
           </h2>
           <p className="text-gray-600 mb-4">
-            体外・顕微授精周期に焦点をあてたサプリメントの服用推奨時期
+            体外受精周期に沿った女性向けの服用推奨時期（男性向けは期間を通して推奨、容量については医師指導の元）。
+            朝・夜等の服用タイミングについては、男女共通。
           </p>
 
           {/* 凡例 */}
@@ -159,7 +160,7 @@ export default function GanttChart({
             <table className="w-full min-w-[800px]">
               <thead>
                 <tr className="bg-gray-50">
-                  <th className="sticky left-0 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-800 border-r border-gray-200 min-w-[200px]">
+                  <th className="sticky left-0 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-800 border-r border-gray-200 min-w-[120px]">
                     成分名
                   </th>
                   <th className="px-4 py-3 text-left font-semibold text-gray-800 min-w-[60px]">

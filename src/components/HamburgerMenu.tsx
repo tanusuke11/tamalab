@@ -78,7 +78,7 @@ const DrawerMenu = ({ isOpen, onClose }: DrawerProps) => {
           }}
         />
 
-        <div class="p-6 pt-24 h-full overflow-y-auto relative z-10 flex flex-col items-center">
+        <div class="p-6 pt-12 h-full overflow-y-auto relative z-10 flex flex-col items-center">
           <div>
             {/* ヘッダー */}
             <div class="flex items-center justify-between my-12 w-full">

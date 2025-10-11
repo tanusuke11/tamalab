@@ -28,7 +28,7 @@ export default function TableOfContents() {
     {
       id: "references",
       title: "参考文献",
-      description: "このレポートで参照された科学論文・研究資料一覧",
+      description: "科学論文・研究資料一覧",
     },
   ];
 

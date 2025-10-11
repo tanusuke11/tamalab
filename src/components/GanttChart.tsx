@@ -13,26 +13,39 @@ export default function GanttChart({
   supplements,
   onSupplementClick,
 }: GanttChartProps) {
-  const stages: PregnancyStage[] = [
+  // 表示用の統合された期間
+  const displayStages = [
     "採卵準備期",
-    "採卵",
     "移植準備期",
-    "移植",
     "妊娠初期",
-    "妊娠中期",
     "妊娠後期",
     "出産",
   ];
 
   const stageLabels = {
-    採卵準備期: "採卵準備",
-    採卵: "採卵",
-    移植準備期: "移植準備",
-    移植: "移植",
+    採卵準備期: "採卵準備期",
+    移植準備期: "移植準備期",
     妊娠初期: "妊娠初期",
-    妊娠中期: "妊娠中期",
     妊娠後期: "妊娠後期",
     出産: "出産",
+  };
+
+  // TSVの期間データを直接使用する関数
+  const getStageStatus = (supplement: SupplementData, displayStage: string) => {
+    switch (displayStage) {
+      case "採卵準備期":
+        return supplement["採卵準備期"];
+      case "移植準備期":
+        return supplement["移植準備期"];
+      case "妊娠初期":
+        return supplement["妊娠初期"];
+      case "妊娠後期":
+        return supplement["妊娠後期"];
+      case "出産":
+        return supplement["出産"];
+      default:
+        return "-";
+    }
   };
 
   const getStatusLabel = (status: string) => {
@@ -163,15 +176,20 @@ export default function GanttChart({
                   <th className="sticky left-0 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-800 border-r border-gray-200 min-w-[120px]">
                     成分名
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-800 min-w-[60px]">
+                  <th className="px-4 py-3 text-left font-semibold text-gray-800 max-w-[60px]">
+                    1日服用量
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-800 max-w-[60px]">
                     時間帯
                   </th>
-                  {stages.map((stage) => (
+                  {displayStages.map((stage) => (
                     <th
                       key={stage}
                       className="px-3 py-3 text-center font-semibold text-gray-800 border-r border-gray-100 min-w-[80px]"
                     >
-                      <div className="text-xs">{stageLabels[stage]}</div>
+                      <div className="text-xs">
+                        {stageLabels[stage as keyof typeof stageLabels]}
+                      </div>
                     </th>
                   ))}
                 </tr>
@@ -195,25 +213,31 @@ export default function GanttChart({
 
                     <td className="px-4 py-1">
                       <div className="text-sm text-gray-700">
+                        {supplement["1日服用量目安"] || "−"}
+                      </div>
+                    </td>
+
+                    <td className="px-4 py-1">
+                      <div className="text-sm text-gray-700">
                         {supplement.服用タイミング || "−"}
                       </div>
                     </td>
 
-                    {stages.map((stage) => {
-                      const status = supplement[stage];
+                    {displayStages.map((stage) => {
+                      const status = getStageStatus(supplement, stage);
                       return (
                         <td
                           key={stage}
                           className="px-3 py-1 text-center border-r border-gray-100"
                         >
                           <div
-                            className="inline-flex items-center justify-center w-16 h-8 rounded text-white text-sm font-bold"
+                            className="inline-flex items-center justify-center w-20 h-8 rounded text-white text-sm font-bold"
                             style={{
                               backgroundColor: getUsageStatusColor(status),
                             }}
-                            title={`${stageLabels[stage]}: ${getStatusTitle(
-                              status
-                            )}`}
+                            title={`${
+                              stageLabels[stage as keyof typeof stageLabels]
+                            }: ${getStatusTitle(status)}`}
                           >
                             {getStatusLabel(status)}
                           </div>

@@ -29,6 +29,33 @@ body {
   font-family: "NatumeMoji", cursive, "Inter", "Noto Sans JP", sans-serif !important;
 }
 
+/* カスタムアニメーション */
+@keyframes slow-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes slow-ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.animate-slow-pulse {
+  animation: slow-pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-slow-ping {
+  animation: slow-ping 3s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
 /* 参考文献カードは通常フォントを使用 */
 #references .bg-white,
 #references .bg-white *,

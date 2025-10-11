@@ -280,7 +280,7 @@ export default function SupplementModal({
                       1日服用量目安
                     </h4>
                     <p className="text-sm text-green-700">
-                      {supplement.一日服用量目安 || "情報なし"}
+                      {supplement["1日服用量目安"] || "情報なし"}
                     </p>
                   </div>
                 </div>

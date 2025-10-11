@@ -1,10 +1,7 @@
 import { useState, useEffect } from "preact/hooks";
 import type { SupplementData, FilterState } from "../utils/types";
-import {
-  parseTSVData,
-  filterSupplements,
-  getUniqueCategories,
-} from "../utils/dataParser";
+import { filterSupplements, getUniqueCategories } from "../utils/dataParser";
+import { useSupplements } from "../hooks/useSupplyments";
 
 import Header from "./Header";
 import TableOfContents from "./TableOfContents";
@@ -19,7 +16,16 @@ import ScrollToTopButton from "./ScrollToTopButton";
 import HamburgerMenu from "./HamburgerMenu";
 
 export default function SupplementApp() {
-  const [supplements, setSupplements] = useState<SupplementData[]>([]);
+  // GASエンドポイントからデータを取得
+  const {
+    data: supplements,
+    loading: isLoading,
+    error,
+    refetch,
+    fromCache,
+    clearCache,
+  } = useSupplements();
+
   const [filteredSupplements, setFilteredSupplements] = useState<
     SupplementData[]
   >([]);
@@ -31,36 +37,16 @@ export default function SupplementApp() {
   const [selectedSupplement, setSelectedSupplement] =
     useState<SupplementData | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
 
-  // データの初期化
+  // データが読み込まれたときにカテゴリを設定
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const response = await fetch("/supplyments.tsv");
-        if (!response.ok) {
-          throw new Error("TSVファイルの読み込みに失敗しました");
-        }
-        const tsvData = await response.text();
-        const parsedData = parseTSVData(tsvData);
-        const uniqueCategories = getUniqueCategories(parsedData);
-        setSupplements(parsedData);
-        setFilteredSupplements(parsedData);
-        setCategories(uniqueCategories);
-        setIsLoading(false);
-      } catch (err) {
-        console.error("データの読み込みに失敗しました:", err);
-        setError(
-          "データの読み込みに失敗しました。ページを更新してお試しください。"
-        );
-        setIsLoading(false);
-      }
-    };
-
-    loadData();
-  }, []);
+    if (supplements.length > 0) {
+      const uniqueCategories = getUniqueCategories(supplements);
+      setCategories(uniqueCategories);
+      setFilteredSupplements(supplements);
+    }
+  }, [supplements]);
 
   // フィルターの適用
   useEffect(() => {
@@ -97,7 +83,7 @@ export default function SupplementApp() {
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-500 mx-auto mb-8"></div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">ロード中</h2>
-          <p className="text-gray-600">データを解析中...</p>
+          <p className="text-gray-600">データを取得しています...</p>
         </div>
       </div>
     );
@@ -113,12 +99,28 @@ export default function SupplementApp() {
             エラーが発生しました
           </h2>
           <p className="text-gray-600 mb-8">{error}</p>
-          <button
-            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            onClick={() => window.location.reload()}
-          >
-            ページを更新
-          </button>
+          <div className="space-y-4">
+            <div className="space-x-4">
+              <button
+                className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                onClick={refetch}
+              >
+                再取得
+              </button>
+              <button
+                className="px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+                onClick={clearCache}
+              >
+                キャッシュクリア
+              </button>
+            </div>
+            <button
+              className="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+              onClick={() => window.location.reload()}
+            >
+              ページを更新
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -131,6 +133,50 @@ export default function SupplementApp() {
 
       {/* ヘッダー */}
       <Header />
+
+      {/* キャッシュ状態バナー */}
+      {fromCache && (
+        <div className="bg-green-50 border-l-4 border-green-400 p-4">
+          <div className="flex items-center justify-center gap-3">
+            <div className="relative">
+              <svg
+                className="h-3 w-3 text-green-400 animate-slow-pulse"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              <div className="absolute -inset-1 bg-green-400 rounded-full opacity-30 animate-slow-ping"></div>
+            </div>
+            <p className="text-sm text-green-700">
+              高速表示: キャッシュされたデータを表示中
+            </p>
+            <button
+              onClick={refetch}
+              className="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium text-green-600 hover:text-green-800 hover:bg-green-100 rounded-md transition-colors"
+            >
+              <svg
+                className="h-3 w-3"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
+              最新データに更新
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 目次セクション */}
       <TableOfContents />
@@ -212,6 +258,7 @@ export default function SupplementApp() {
                     if (s.参考文献1) count++;
                     if (s.参考文献2) count++;
                     if (s.参考文献3) count++;
+                    if (s.参考文献4) count++;
                     return acc + count;
                   }, 0)}
                   件
@@ -221,7 +268,7 @@ export default function SupplementApp() {
 
             <p className="mb-2">
               ⚠️
-              本レポートは情報分析を目的としており、医学的アドバイスの代替ではありません。
+              本ページの内容は情報分析を目的としており、医学的アドバイスの代替ではありません。
             </p>
             <p>サプリメント摂取前には必ず医師にご相談ください。</p>
           </div>

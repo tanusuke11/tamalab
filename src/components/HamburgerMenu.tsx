@@ -87,11 +87,20 @@ const DrawerMenu = ({ isOpen, onClose }: DrawerProps) => {
 
             {/* ナビゲーションリンク */}
             <nav class="space-y-4 relative z-10 w-full justify-center">
-              {navigationItems.map((item) => (
+              {navigationItems.map((item, index) => (
                 <button
                   key={item.href}
                   onClick={() => handleLinkClick(item.href)}
-                  class="flex items-center gap-3 w-full text-left px-8 py-4 text-gray-800 hover:bg-black hover:bg-opacity-10 rounded-lg transition-colors duration-200 font-medium"
+                  class={`flex items-center gap-3 w-full text-left px-8 py-4 text-gray-800 hover:bg-black hover:bg-opacity-10 rounded-lg transition-all duration-200 font-medium transform ${
+                    isOpen
+                      ? "translate-x-0 opacity-100"
+                      : "translate-x-full opacity-0"
+                  }`}
+                  style={{
+                    transitionDelay: isOpen ? `${index * 50 + 200}ms` : "0ms",
+                    transitionDuration: "400ms",
+                    transitionTimingFunction: "ease-out",
+                  }}
                 >
                   {item.isImage ? (
                     <img

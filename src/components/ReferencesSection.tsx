@@ -47,7 +47,7 @@ export default function ReferencesSection({
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-800 mb-2">📚 参考文献</h2>
           <p className="text-gray-600">
-            このレポートで参照された科学論文・研究資料一覧（
+            科学論文・研究資料一覧（
             {uniqueReferences.length}件）
           </p>
         </div>

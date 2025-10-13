@@ -1,16 +1,20 @@
 
-# Frontend Scaffold
-
-This is a scaffold for a modern frontend development environment.
+# Astro Preact - Hono - Google API
 
 ## Tech Stack
 
 - **Runtime**: Bun
-- **Frontend Framework**: Astro + Preact  
-- **UI Framework**: Shoelace + Tailwind CSS
 - **Testing**: Playwright (E2E)
-- **Deployment**: Cloudflare Pages
-- **Future**: Hono (API routes)
+- **Pages (Frontend)**
+    - **Framework**: Astro + Preact
+    - **UI**: Shoelace + Tailwind CSS
+    - **Deployment**: Cloudflare Pages
+- **Workers (API Proxy)**
+    - **Framework**: Hono
+    - **API**: Google Sheets API (Service Account認証)
+    - **Cache**: Cloudflare KV
+    - **Deployment**: Cloudflare Workers
+
 
 ## Setup
 
@@ -26,26 +30,84 @@ bun install
 bun run install-playwright
 ```
 
-## Development
+### 3. Configure Google Service Account
 
-### Start the development server
+Create `secrets/googleServiceAccount.ts` with your Google Service Account credentials:
 
-```bash
-bun run dev
+```typescript
+export default {
+  type: "service_account",
+  project_id: "your-project-id",
+  private_key: "-----BEGIN PRIVATE KEY-----\n...",
+  client_email: "your-service-account@project.iam.gserviceaccount.com",
+  // ... other fields
+};
 ```
 
-The local development server will start at `http://localhost:4321`.
+## Architecture
+
+```
+┌─────────────┐
+│   Browser   │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────────────────────┐
+│  Cloudflare Pages (Astro)   │
+│  - Preact Components        │
+│  - Static Site Generation   │
+└──────┬──────────────────────┘
+       │
+       ▼
+┌─────────────────────────────┐
+│  Cloudflare Worker (Hono)   │
+│  - API Proxy                │
+│  - CORS Handling            │
+│  - KV Cache                 │
+└──────┬──────────────────────┘
+       │
+       ▼
+┌─────────────────────────────┐
+│  Google Sheets API          │
+│  - Service Account Auth     │
+│  - TSV Data Retrieval       │
+└─────────────────────────────┘
+```
+
+## Development
+
+### Start the development servers
+
+```bash
+# Start both Pages and Worker
+just dev
+
+# Or individually:
+just pages-dev    # Frontend: http://localhost:4321
+just proxy-dev    # Worker: http://localhost:8787
+```
 
 ### Build
 
 ```bash
-bun run build
+# Build both
+just pages-build
+just proxy-build
+
+# Or individually
+just pages-build
+just proxy-build
 ```
 
-### Preview
+### Deploy
 
 ```bash
-bun run preview
+# Deploy both to production
+just deploy
+
+# Or individually
+just pages-deploy    # → https://appname.pages.dev
+just proxy-deploy    # → https://appname-proxy.tns.workers.dev
 ```
 
 ## Testing
@@ -66,200 +128,89 @@ bun run test:ui
 ## Project Structure
 
 ```
-├── src/
-│   ├── components/        # Preact components
-│   │   ├── Counter.tsx
-│   │   └── Counter.css
-│   ├── layouts/          # Astro layouts
-│   │   └── Layout.astro
-│   ├── pages/            # Astro pages
-│   │   └── index.astro
-│   ├── styles/           # Global styles
-│   │   └── global.css
-│   └── shoelace-init.ts  # Shoelace initialization
-├── tests/                # Playwright tests
-│   └── example.spec.ts
-├── functions/            # Cloudflare Pages Functions
-│   └── _middleware.ts    # Preparation for future Hono integration
-├── astro.config.mjs      # Astro config
-├── tailwind.config.mjs   # Tailwind CSS config
-├── playwright.config.ts  # Playwright config
-├── tsconfig.json         # TypeScript config
-├── wrangler.toml         # Cloudflare config
-└── package.json
+├── pages/                    # Cloudflare Pages (Frontend)
+│   ├── src/
+│   │   ├── components/       # Preact components
+│   │   │   ├── SupplementCard.tsx
+│   │   │   ├── SupplementModal.tsx
+│   │   │   ├── GanttChart.tsx
+│   │   │   └── ...
+│   │   ├── config/           # Configuration
+│   │   │   └── endpoints.ts  # API endpoints (local/prod)
+│   │   ├── hooks/            # Custom hooks
+│   │   │   └── useSupplyments.ts
+│   │   ├── layouts/          # Astro layouts
+│   │   │   └── Layout.astro
+│   │   ├── pages/            # Astro pages
+│   │   │   └── index.astro
+│   │   ├── styles/           # Global styles
+│   │   │   └── global.css
+│   │   └── utils/            # Utilities
+│   │       ├── types.ts
+│   │       ├── dataParser.ts
+│   │       └── cache.ts
+│   ├── dist/                 # Build output
+│   ├── astro.config.mjs
+│   ├── tailwind.config.mjs
+│   └── package.json
+├── workers/                  # Cloudflare Workers
+│   └── proxy/                # API Proxy Worker
+│       ├── src/
+│       │   ├── index.ts      # Hono app
+│       │   ├── lib/
+│       │   │   ├── googleAuth.ts      # Google OAuth2
+│       │   │   ├── googleSheets.ts    # Sheets API
+│       │   │   └── cache.ts           # KV cache
+│       │   └── types/
+│       │       └── googleServiceAccount.d.ts
+│       ├── wrangler.toml
+│       └── package.json
+├── secrets/                  # Service Account credentials
+│   └── googleServiceAccount.ts
+├── tests/                    # E2E tests
+│   └── recording.spec.ts
+├── scripts/                  # Build scripts
+├── justfile                  # Task runner (just commands)
+├── playwright.config.ts
+├── tsconfig.json
+└── package.json              # Root package (monorepo)
 ```
 
-## Cloudflare Pages Deployment
+## Deployment
 
-### 1. Install Wrangler
-
-Install Wrangler globally:
+### Quick Deploy
 
 ```bash
-npm install -g wrangler
+just deploy
 ```
 
-Or locally in your project:
+This will deploy both:
+- **Pages**: https://appname.pages.dev
+- **Proxy**: https://appname-proxy.tns.workers.dev
+
+### Manual Deployment
+
+#### Pages (Frontend)
 
 ```bash
-npm install -D wrangler
-# or
-bun add -d wrangler
-```
-
-### 2. Log in to your Cloudflare account
-
-```bash
-wrangler login
-```
-This will open a browser window to authorize Wrangler with your Cloudflare account.
-
-### 3. Create a Pages project (first time only)
-
-```bash
-wrangler pages project create <project-name>
-# Example:
-wrangler pages project create supplyments
-```
-
-### 4. Build your project
-
-Cloudflare Pages can deploy static files directly. For Astro/Preact, build the output:
-
-```bash
+cd pages
 bun run build
-# or
-npm run build
-# Output directory: dist/
+bunx wrangler pages deploy dist --project-name appname --branch appname
 ```
 
-### 5. Deploy with Wrangler
+#### Worker (API Proxy)
 
 ```bash
-wrangler pages deploy ./dist
-# ./dist is the build output directory
-```
-On first deploy, Wrangler may prompt for project name and branch (can be skipped with flags).
-
-### 6. Confirm deployment
-
-After deployment, check the displayed URL. Example:
-
-```
-✨ Deployment complete!
-✨ https://supplyments.pages.dev
+cd workers/proxy
+bun run build
+bunx wrangler deploy
 ```
 
-## Development Guide
+### Configuration
 
-### Using Shoelace + Tailwind CSS together
-
-```astro
-<!-- Example usage in an Astro file -->
-<div class="max-w-md mx-auto p-6 bg-white rounded-xl shadow-lg">
-  <sl-button variant="primary" class="w-full mb-4">
-    Shoelace Button with Tailwind width
-  </sl-button>
-  <sl-input 
-    label="Email" 
-    placeholder="Enter email" 
-    class="mb-4"
-  ></sl-input>
-</div>
-```
-
-### Tailwind with Shoelace Design Tokens
-
-```css
-/* Use Shoelace design tokens in Tailwind config */
-.custom-button {
-  @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium;
-  background-color: var(--sl-color-primary-600);
-  color: var(--sl-color-neutral-0);
-  border: 1px solid var(--sl-color-primary-600);
-}
-```
-
-### Using Shoelace components
-
-```astro
-<!-- In an Astro file -->
-<sl-button variant="primary">Click me</sl-button>
-<sl-input label="Your name" placeholder="Enter name"></sl-input>
-```
-
-### Preact Components
-
-```tsx
-// src/components/MyComponent.tsx
-import { useState } from 'preact/hooks';
-
-export default function MyComponent() {
-  const [count, setCount] = useState(0);
-  
-  return (
-    <div>
-      <p>Count: {count}</p>
-      <sl-button onClick={() => setCount(count + 1)}>
-        Increment
-      </sl-button>
-    </div>
-  );
-}
-```
-
-```astro
----
-// src/pages/example.astro
-import MyComponent from '../components/MyComponent.tsx';
----
-
-<html>
-  <body>
-    <MyComponent client:load />
-  </body>
-</html>
-```
-
-### Writing tests
-
-```typescript
-// tests/my-feature.spec.ts
-import { test, expect } from '@playwright/test';
-
-test('my feature works', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('[data-testid="my-element"]')).toBeVisible();
-});
-```
-
-## Future Extensions
-
-### Hono Integration
-
-Preparation for API routes is set up in `functions/_middleware.ts` for future Hono integration.
-
-```bash
-# Add Hono (in the future)
-bun add hono
-```
-
-### Additional UI Components
-
-You can use Shoelace's rich component library:
-- Data table
-- Dialog
-- Tabs
-- Accordion
-- etc.
-
-## Integration with Claude Code
-
-This project is designed for test execution from Claude Code:
-
-1. Use Playwright MCP in Claude Code
-2. Communicate test requirements to Claude Code
-3. E2E tests are automatically executed
+- **Pages**: Production branch is set to `appname` in Cloudflare Dashboard
+- **Worker**: KV namespace for caching is configured in `wrangler.toml`
+- **Environment**: Local/Prod endpoints are managed in `pages/src/config/endpoints.ts`
 
 ## Troubleshooting
 
@@ -279,6 +230,17 @@ bun install
 ```bash
 # Reinstall Playwright browsers
 bun run install-playwright
+```
+
+### Worker Issues
+
+```bash
+# Check worker logs
+cd workers/proxy
+bunx wrangler tail
+
+# Clear KV cache
+curl -X POST http://localhost:8787/api/cache/clear
 ```
 
 ## License

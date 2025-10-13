@@ -14,13 +14,13 @@ show-config:
     @echo "APP_NAME: {{APP_NAME}}"
     @echo "PROXY_NAME: {{PROXY_NAME}}"
     @echo "Pages URL: https://{{APP_NAME}}.pages.dev"
-    @echo "Worker URL: https://{{PROXY_NAME}}.tns.workers.dev"
+    @echo "ProxyURL: https://{{PROXY_NAME}}.tns.workers.dev"
 
 # 開発環境の同時起動
 dev:
     @echo "🚀 Starting development servers..."
     @echo "⚡ Proxy: http://localhost:8787"
-    @echo "🌐 Client: http://localhost:3000"
+    @echo "🌐 Pages: http://localhost:3000"
     just proxy-dev & just pages-dev
 
 # 本番環境への同時デプロイ
@@ -32,15 +32,16 @@ deploy:
     @echo "⚡ Proxy: https://{{PROXY_NAME}}.tns.workers.dev"
     @echo "🌐 Pages: https://{{APP_NAME}}.pages.dev"
 
+# Cloudflare Pages commands
 pages-dev:
-    cd client && bun dev
+    cd pages && bun dev
 
 pages-build:
-    cd client && bun run build
+    cd pages && bun run build
 
 pages-deploy:
-    cd client && bun run build
-    cd client && bunx wrangler pages deploy dist --project-name {{APP_NAME}} --branch {{APP_NAME}} --commit-dirty=true
+    cd pages && bun run build
+    cd pages && bunx wrangler pages deploy dist --project-name {{APP_NAME}} --branch {{APP_NAME}} --commit-dirty=true
     @echo "✅ Pages deployed: https://{{APP_NAME}}.pages.dev"
 
 # Cloudflare Workers commands

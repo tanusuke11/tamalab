@@ -11,8 +11,11 @@
     "tail": "bun x wrangler tail"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20231121.0",
-    "typescript": "^5.0.0",
-    "wrangler": "^3.0.0"
+    "@cloudflare/workers-types": "4.20231121.0",
+    "typescript": "5.0.0",
+    "wrangler": "3.0.0"
+  },
+  "dependencies": {
+    "hono": "4.9.12"
   }
 }

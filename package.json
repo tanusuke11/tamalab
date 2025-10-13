@@ -1,7 +1,7 @@
 {
   "name": "tamalab",
   "version": "1.0.0",
-  "description": "Tamalab project with client and workers",
+  "description": "Tamalab project with pages and workers",
   "type": "module",
   "private": true,
   "scripts": {
@@ -15,7 +15,7 @@
     "@types/node": "22.5.0"
   },
   "workspaces": [
-    "client",
+    "pages",
     "workers/proxy"
   ]
 }

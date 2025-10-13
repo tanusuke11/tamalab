@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
+  testMatch: "**/*.spec.ts",
   outputDir: "./tests/test-results",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -55,9 +56,10 @@ export default defineConfig({
   ],
 
   /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'bun run dev',
-  //   url: 'http://localhost:4321',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+  webServer: {
+    command: "cd client && bun run dev",
+    url: "http://localhost:4321",
+    reuseExistingServer: !process.env.CI,
+    timeout: 120 * 1000,
+  },
 });

@@ -163,9 +163,9 @@ export default function SupplementCard({
           <div>
             <span className="font-medium text-gray-700">1日服用量：</span>
             <span className="text-gray-600">
-              {supplement.一日服用量目安
-                ? supplement.一日服用量目安.substring(0, 20) +
-                  (supplement.一日服用量目安.length > 20 ? "..." : "")
+              {supplement["1日服用量目安"]
+                ? supplement["1日服用量目安"].substring(0, 20) +
+                  (supplement["1日服用量目安"].length > 20 ? "..." : "")
                 : "−"}
             </span>
           </div>

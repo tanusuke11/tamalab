@@ -7,6 +7,7 @@ import {
   getCacheInfo,
   cleanExpiredCache,
 } from "../utils/cache";
+import { supplementsEndpoint } from "../config/endpoints";
 
 interface UseSupplementsOptions {
   autoFetch?: boolean;
@@ -70,13 +71,7 @@ export function useSupplements(
         }
       }
 
-      const endpoint = import.meta.env.PUBLIC_GAS_ENDPOINT_SUPPLYMENTS;
-
-      if (!endpoint) {
-        throw new Error(
-          "PUBLIC_GAS_ENDPOINT_SUPPLYMENTS environment variable is not set"
-        );
-      }
+      const endpoint = supplementsEndpoint;
 
       const response = await fetch(endpoint, {
         method: "GET",
@@ -159,13 +154,7 @@ export function useSupplements(
  * GASエンドポイントからTSVデータを直接取得する関数
  */
 export async function fetchSupplementsTSV(): Promise<string> {
-  const endpoint = import.meta.env.PUBLIC_GAS_ENDPOINT_SUPPLYMENTS;
-
-  if (!endpoint) {
-    throw new Error(
-      "PUBLIC_GAS_ENDPOINT_SUPPLYMENTS environment variable is not set"
-    );
-  }
+  const endpoint = supplementsEndpoint;
 
   const response = await fetch(endpoint, {
     method: "GET",

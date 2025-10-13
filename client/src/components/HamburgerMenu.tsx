@@ -97,8 +97,8 @@ const DrawerMenu = ({ isOpen, onClose }: DrawerProps) => {
                       : "translate-x-full opacity-0"
                   }`}
                   style={{
-                    transitionDelay: isOpen ? `${index * 50 + 200}ms` : "0ms",
-                    transitionDuration: "400ms",
+                    transitionDelay: isOpen ? `${index * 20 + 100}ms` : "0ms",
+                    transitionDuration: "300ms",
                     transitionTimingFunction: "ease-out",
                   }}
                 >

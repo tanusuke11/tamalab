@@ -1,0 +1,18 @@
+{
+  "name": "tamalab-proxy",
+  "version": "1.0.0",
+  "description": "Tamalab proxy worker for handling API requests",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "bun run build:tsc",
+    "build:tsc": "bun x tsc --noEmit",
+    "dev": "bun x wrangler dev",
+    "deploy": "bun x wrangler deploy",
+    "tail": "bun x wrangler tail"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20231121.0",
+    "typescript": "^5.0.0",
+    "wrangler": "^3.0.0"
+  }
+}

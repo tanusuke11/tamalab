@@ -37,6 +37,8 @@ logs/
 # Configuration files with sensitive data
 secrets.toml
 secrets.json
+secrets/*
+!secrets/.gitkeep
 
 # API keys and wallet files
 *.key
@@ -87,13 +89,13 @@ cache/
 .copilotignore
 .aiexclude
 
-
 # Playwright
 playwright-report
 test-results
 *.gif
 
+# Cloudflare Workers files
+.wrangler/
+
 # User Managed Files
 .archive/
-MEMO.md
-TODO.md

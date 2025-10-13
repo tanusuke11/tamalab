@@ -1,0 +1,14 @@
+name = "tamalab-proxy"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+[vars]
+# 環境変数はここで定義
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "6dab678c0da9431a98af39e2b8bb020c"
+preview_id = "bf146917ba9a4aa1b7bfdbbfdc68f155"
+
+[build]
+command = "bun run build"

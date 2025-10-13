@@ -231,7 +231,7 @@ export default function GanttChart({
                           className="px-3 py-1 text-center border-r border-gray-100"
                         >
                           <div
-                            className="inline-flex items-center justify-center w-20 h-8 rounded text-white text-sm font-bold"
+                            className="inline-flex items-center justify-center w-16 h-12 rounded text-white text-sm font-bold"
                             style={{
                               backgroundColor: getUsageStatusColor(status),
                             }}

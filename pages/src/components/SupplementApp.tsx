@@ -30,9 +30,9 @@ export default function SupplementApp() {
     SupplementData[]
   >([]);
   const [filters, setFilters] = useState<FilterState>({
-    target: "すべて",
-    recommendation: "すべて",
-    category: "すべて",
+    target: [],
+    recommendation: [],
+    category: [],
   });
   const [selectedSupplement, setSelectedSupplement] =
     useState<SupplementData | null>(null);

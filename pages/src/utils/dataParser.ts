@@ -103,29 +103,29 @@ export function getUsageStatusColor(status: UsageStatus): string {
 // データをフィルタリングする関数
 export function filterSupplements(
   data: SupplementData[],
-  targetFilter: string,
-  recommendationFilter: string,
-  categoryFilter: string = "すべて"
+  targetFilter: string[],
+  recommendationFilter: string[],
+  categoryFilter: string[] = []
 ): SupplementData[] {
   return data.filter((item) => {
-    // 対象フィルター
-    if (targetFilter !== "すべて" && item.対象 !== targetFilter) {
+    // 対象フィルター（空配列または配列に含まれる）
+    if (targetFilter.length > 0 && !targetFilter.includes(item.対象)) {
       return false;
     }
 
     // 推奨度フィルター（女性または男性のどちらかが条件を満たすもの）
-    if (recommendationFilter !== "すべて") {
-      const femaleMatch = item.推奨度_女性 === recommendationFilter;
-      const maleMatch = item.推奨度_男性 === recommendationFilter;
+    if (recommendationFilter.length > 0) {
+      const femaleMatch = recommendationFilter.includes(item.推奨度_女性);
+      const maleMatch = recommendationFilter.includes(item.推奨度_男性);
       if (!femaleMatch && !maleMatch) {
         return false;
       }
     }
 
-    // カテゴリフィルター
-    if (categoryFilter !== "すべて") {
+    // カテゴリフィルター（空配列または配列のいずれかに含まれる）
+    if (categoryFilter.length > 0) {
       const categories = item.カテゴリ.split(",").map((cat) => cat.trim());
-      if (!categories.includes(categoryFilter)) {
+      if (!categoryFilter.some((filter) => categories.includes(filter))) {
         return false;
       }
     }

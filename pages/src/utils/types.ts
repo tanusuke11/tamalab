@@ -49,9 +49,9 @@ export interface Reference {
 
 // フィルター状態の型定義
 export interface FilterState {
-  target: "すべて" | "男女共通" | "女性向け" | "男性向け";
-  recommendation: "すべて" | "◎" | "◯" | "△";
-  category: "すべて" | string;
+  target: ("男女共通" | "女性向け" | "男性向け")[];
+  recommendation: ("◎" | "◯" | "△")[];
+  category: string[];
 }
 
 // 妊活ステージの型定義

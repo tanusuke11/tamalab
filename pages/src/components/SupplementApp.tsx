@@ -1,6 +1,10 @@
 import { useState, useEffect } from "preact/hooks";
 import type { SupplementData, FilterState } from "../utils/types";
-import { filterSupplements, getUniqueCategories } from "../utils/dataParser";
+import {
+  filterSupplements,
+  getUniqueCategories,
+  getUniqueTimings,
+} from "../utils/dataParser";
 import { useSupplements } from "../hooks/useSupplyments";
 
 import Header from "./Header";
@@ -33,17 +37,21 @@ export default function SupplementApp() {
     target: [],
     recommendation: [],
     category: [],
+    timing: [],
   });
   const [selectedSupplement, setSelectedSupplement] =
     useState<SupplementData | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
+  const [timings, setTimings] = useState<string[]>([]);
 
-  // データが読み込まれたときにカテゴリを設定
+  // データが読み込まれたときにカテゴリと服用タイミングを設定
   useEffect(() => {
     if (supplements.length > 0) {
       const uniqueCategories = getUniqueCategories(supplements);
+      const uniqueTimings = getUniqueTimings(supplements);
       setCategories(uniqueCategories);
+      setTimings(uniqueTimings);
       setFilteredSupplements(supplements);
     }
   }, [supplements]);
@@ -54,7 +62,8 @@ export default function SupplementApp() {
       supplements,
       filters.target,
       filters.recommendation,
-      filters.category
+      filters.category,
+      filters.timing
     );
     setFilteredSupplements(filtered);
   }, [supplements, filters]);
@@ -193,6 +202,7 @@ export default function SupplementApp() {
             filters={filters}
             onFilterChange={handleFilterChange}
             categories={categories}
+            timings={timings}
           />
         </div>
       </div>

@@ -26,7 +26,6 @@ export default function IntroSection() {
                 <p className="leading-relaxed">
                   不妊の改善のために効果があると考えられる栄養成分をまとめています。（特定のサプリメント商品を紹介するものではありません）
                   男女共通・女性・男性それぞれに向けた推奨成分、服用ガイドを整理しています。
-                  医師との相談の補助資料として活用してください。
                 </p>
               </div>
 
@@ -86,9 +85,6 @@ export default function IntroSection() {
                 </h3>
                 <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
                   <ul className="list-disc list-inside space-y-2 text-sm">
-                    <li>
-                      このサイトの情報は医学的アドバイスの代替ではありません
-                    </li>
                     <li>サプリメント摂取前には必ず医師に相談してください</li>
                     <li>
                       個人の健康状態や既往歴により推奨度は変わる場合があります

@@ -83,10 +83,13 @@ export default function RecommendationChart({
   return (
     <section className="py-8 px-4 bg-white">
       <div className="max-w-6xl mx-auto">
-        <div className="mb-6">
+        <div className="mb-1">
           <h2 className="text-3xl font-bold text-gray-800 mb-2">
             📊 エビデンススコア
-          </h2>
+          </h2>{" "}
+          <p>
+            エビデンススコアは科学的根拠の強さを数値化したものです（スコアが高いほど根拠が強い）
+          </p>
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
@@ -97,13 +100,6 @@ export default function RecommendationChart({
               height: `${Math.max(400, supplements.length * 25 + 100)}px`,
             }}
           ></canvas>
-        </div>
-
-        <div className="mt-4 text-sm text-gray-500">
-          <p>
-            ※
-            エビデンススコアは科学的根拠の強さを数値化したものです（スコアが高いほど根拠が強い）
-          </p>
         </div>
       </div>
     </section>

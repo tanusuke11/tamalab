@@ -23,17 +23,17 @@ export function parseTSVData(tsvData: string): SupplementData[] {
         推奨度_男性: values[9] as RecommendationLevel,
         エビデンス_男性: values[10] || "",
         エビデンススコア_男性: parseInt(values[11]) || 0,
-        服用期間_女性: values[12] || "",
-        服用タイミング: values[13] || "",
-        採卵準備期: values[14] as UsageStatus,
-        採卵: values[14] as UsageStatus, // 採卵準備期と同じ値を使用
-        移植準備期: values[15] as UsageStatus,
-        移植: values[15] as UsageStatus, // 移植準備期と同じ値を使用
-        妊娠初期: values[16] as UsageStatus,
-        妊娠中期: values[17] as UsageStatus, // 妊娠後期と同じ値を使用
-        妊娠後期: values[17] as UsageStatus,
-        出産: values[18] as UsageStatus, // 出産後の値を使用
-        服用タイミングの理由: values[19] || "",
+        服用タイミング: values[12] || "",
+        服用タイミングの理由: values[13] || "",
+        服用期間_女性: values[14] || "",
+        採卵準備期: values[15] as UsageStatus,
+        採卵: values[15] as UsageStatus, // 採卵準備期と同じ値を使用
+        移植準備期: values[16] as UsageStatus,
+        移植: values[16] as UsageStatus, // 移植準備期と同じ値を使用
+        妊娠初期: values[17] as UsageStatus,
+        妊娠中期: values[18] as UsageStatus, // 妊娠後期と同じ値を使用
+        妊娠後期: values[18] as UsageStatus,
+        出産: values[19] as UsageStatus, // 出産後の値を使用
         "1日服用量目安": values[20] || "",
         過剰摂取の可否と注意点: values[21] || "",
         参考文献1: values[22] || "",
@@ -105,7 +105,8 @@ export function filterSupplements(
   data: SupplementData[],
   targetFilter: string[],
   recommendationFilter: string[],
-  categoryFilter: string[] = []
+  categoryFilter: string[] = [],
+  timingFilter: string[] = []
 ): SupplementData[] {
   return data.filter((item) => {
     // 対象フィルター（空配列または配列に含まれる）
@@ -126,6 +127,16 @@ export function filterSupplements(
     if (categoryFilter.length > 0) {
       const categories = item.カテゴリ.split(",").map((cat) => cat.trim());
       if (!categoryFilter.some((filter) => categories.includes(filter))) {
+        return false;
+      }
+    }
+
+    // 服用タイミングフィルター（空配列または配列のいずれかに含まれる）
+    if (timingFilter.length > 0) {
+      const timings = item.服用タイミング
+        .split(",")
+        .map((timing) => timing.trim());
+      if (!timingFilter.some((filter) => timings.includes(filter))) {
         return false;
       }
     }
@@ -187,4 +198,14 @@ export function getUniqueCategories(data: SupplementData[]): string[] {
     .flatMap((cat) => cat.split(",").map((c) => c.trim()))
     .filter((cat) => cat);
   return [...new Set(categories)].sort();
+}
+
+// ユニークな服用タイミングを取得する関数
+export function getUniqueTimings(data: SupplementData[]): string[] {
+  const timings = data
+    .map((item) => item.服用タイミング)
+    .filter((timing) => timing && timing.trim())
+    .flatMap((timing) => timing.split(",").map((t) => t.trim()))
+    .filter((timing) => timing);
+  return [...new Set(timings)].sort();
 }

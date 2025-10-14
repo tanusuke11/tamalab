@@ -4,16 +4,22 @@ interface FilterButtonsProps {
   filters: FilterState;
   onFilterChange: (filters: FilterState) => void;
   categories: string[];
+  timings: string[];
 }
 
 export default function FilterButtons({
   filters,
   onFilterChange,
   categories,
+  timings,
 }: FilterButtonsProps) {
   const targetOptions = ["男女共通", "女性向け", "男性向け"] as const;
   const recommendationOptions = ["◎", "◯", "△"] as const;
   const categoryOptions = categories;
+  const timingOrder = ["空腹時", "朝", "夜", "就寝前", "いつでも可"];
+  const timingOptions = timingOrder.filter((timing) =>
+    timings.includes(timing)
+  );
 
   const toggleFilter = <T extends string>(
     filterKey: keyof FilterState,
@@ -43,6 +49,7 @@ export default function FilterButtons({
       target: [],
       recommendation: [],
       category: [],
+      timing: [],
     });
   };
 
@@ -53,7 +60,8 @@ export default function FilterButtons({
   const hasActiveFilters =
     filters.target.length > 0 ||
     filters.recommendation.length > 0 ||
-    filters.category.length > 0;
+    filters.category.length > 0 ||
+    filters.timing.length > 0;
 
   const getButtonClass = (isActive: boolean) => `
     px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
@@ -65,10 +73,10 @@ export default function FilterButtons({
   `;
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100 mb-8">
-      <div className="grid md:grid-cols-3 gap-6">
+    <div className="px-4 mb-8">
+      <div className="grid md:grid-cols-4 gap-6">
         {/* 対象フィルター */}
-        <div>
+        <div className="bg-blue-50 p-4 rounded-lg">
           <h3 className="text-lg font-semibold text-gray-800 mb-3">
             📍 対象で絞り込み
           </h3>
@@ -92,7 +100,7 @@ export default function FilterButtons({
         </div>
 
         {/* 推奨度フィルター */}
-        <div>
+        <div className="bg-green-50 p-4 rounded-lg">
           <h3 className="text-lg font-semibold text-gray-800 mb-3">
             ⭐ 推奨度で絞り込み
           </h3>
@@ -117,8 +125,32 @@ export default function FilterButtons({
           </div>
         </div>
 
+        {/* 服用タイミングフィルター */}
+        <div className="bg-orange-50 p-4 rounded-lg">
+          <h3 className="text-lg font-semibold text-gray-800 mb-3">
+            ⏰ 服用タイミングで絞り込み
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            <button
+              className={getButtonClass(filters.timing.length === 0)}
+              onClick={() => clearFilterCategory("timing")}
+            >
+              すべて
+            </button>
+            {timingOptions.map((option) => (
+              <button
+                key={option}
+                className={getButtonClass(isFilterActive("timing", option))}
+                onClick={() => toggleFilter("timing", option)}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* カテゴリフィルター */}
-        <div>
+        <div className="bg-purple-50 p-4 rounded-lg">
           <h3 className="text-lg font-semibold text-gray-800 mb-3">
             🏷️ カテゴリで絞り込み
           </h3>
@@ -143,11 +175,11 @@ export default function FilterButtons({
       </div>
 
       {/* 現在のフィルター状態表示 */}
-      <div className="mt-4 pt-4 border-t border-gray-100">
+      <div className="pt-4">
         <div className="flex items-center gap-4 text-sm text-gray-600 flex-wrap">
           <span className="font-medium">現在の条件：</span>
           {!hasActiveFilters && (
-            <span className="text-gray-400">すべて表示</span>
+            <span className="px-2 py-1 text-gray-400">すべて表示</span>
           )}
           {hasActiveFilters && (
             <div className="flex items-center gap-2 flex-wrap">
@@ -164,6 +196,11 @@ export default function FilterButtons({
               {filters.category.length > 0 && (
                 <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded">
                   カテゴリ: {filters.category.join(", ")}
+                </span>
+              )}
+              {filters.timing.length > 0 && (
+                <span className="px-2 py-1 bg-orange-100 text-orange-700 rounded">
+                  服用タイミング: {filters.timing.join(", ")}
                 </span>
               )}
               <button

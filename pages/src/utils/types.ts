@@ -52,6 +52,7 @@ export interface FilterState {
   target: ("男女共通" | "女性向け" | "男性向け")[];
   recommendation: ("◎" | "◯" | "△")[];
   category: string[];
+  timing: string[];
 }
 
 // 妊活ステージの型定義

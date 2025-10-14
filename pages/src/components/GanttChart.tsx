@@ -169,23 +169,23 @@ export default function GanttChart({
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[800px]">
-              <thead>
+          <div className="overflow-x-auto md:max-h-none max-h-[700px] overflow-y-auto">
+            <table className="w-full min-w-[400px]">
+              <thead className="md:static sticky top-0 z-20">
                 <tr className="bg-gray-50">
-                  <th className="sticky left-0 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-800 border-r border-gray-200 min-w-[120px]">
+                  <th className="sticky left-0 bg-gray-50 px-4 py-3 text-left font-semibold text-gray-800 bg-gray-50 border-r border-gray-200 min-w-[120px] md:z-auto z-30">
                     成分名
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-800 max-w-[60px]">
+                  <th className="px-4 py-3 text-left font-semibold text-gray-800 bg-gray-50 max-w-[60px]">
                     1日服用量
                   </th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-800 max-w-[60px]">
-                    時間帯
+                  <th className="px-4 py-3 text-left font-semibold text-gray-800 bg-gray-50 max-w-[60px]">
+                    タイミング
                   </th>
                   {displayStages.map((stage) => (
                     <th
                       key={stage}
-                      className="px-3 py-3 text-center font-semibold text-gray-800 border-r border-gray-100 min-w-[80px]"
+                      className="px-3 py-3 text-center font-semibold text-gray-800 bg-gray-50 border-r border-gray-100 min-w-[80px]"
                     >
                       <div className="text-xs">
                         {stageLabels[stage as keyof typeof stageLabels]}
@@ -203,7 +203,7 @@ export default function GanttChart({
                     } ${getTargetBackgroundColor(supplement.対象)}`}
                     onClick={() => onSupplementClick?.(supplement)}
                   >
-                    <td className="sticky left-0 bg-inherit px-4 py-1 border-r border-gray-200">
+                    <td className="sticky left-0 bg-inherit px-4 py-1 border-r border-gray-200 md:z-auto z-[5]">
                       <div className="inline-flex items-center gap-2 flex-wrap">
                         <span className="font-medium text-gray-800">
                           {supplement.成分名}

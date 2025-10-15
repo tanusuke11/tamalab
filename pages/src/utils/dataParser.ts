@@ -114,12 +114,45 @@ export function filterSupplements(
       return false;
     }
 
-    // 推奨度フィルター（女性または男性のどちらかが条件を満たすもの）
+    // 推奨度フィルター（対象フィルターの選択に応じて挙動を変える）
     if (recommendationFilter.length > 0) {
-      const femaleMatch = recommendationFilter.includes(item.推奨度_女性);
-      const maleMatch = recommendationFilter.includes(item.推奨度_男性);
-      if (!femaleMatch && !maleMatch) {
-        return false;
+      // 対象フィルターが選択されていない場合は、女性または男性のどちらかがマッチすればOK
+      if (targetFilter.length === 0) {
+        const femaleMatch = recommendationFilter.includes(item.推奨度_女性);
+        const maleMatch = recommendationFilter.includes(item.推奨度_男性);
+        if (!femaleMatch && !maleMatch) {
+          return false;
+        }
+      } else {
+        // 対象フィルターが選択されている場合
+        let shouldInclude = false;
+
+        // 女性向けが選択されている場合は、女性推奨度を参照
+        if (targetFilter.includes("女性向け")) {
+          if (recommendationFilter.includes(item.推奨度_女性)) {
+            shouldInclude = true;
+          }
+        }
+
+        // 男性向けが選択されている場合は、男性推奨度を参照
+        if (targetFilter.includes("男性向け")) {
+          if (recommendationFilter.includes(item.推奨度_男性)) {
+            shouldInclude = true;
+          }
+        }
+
+        // 男女共通が選択されている場合は、女性または男性のどちらかがマッチすればOK
+        if (targetFilter.includes("男女共通")) {
+          const femaleMatch = recommendationFilter.includes(item.推奨度_女性);
+          const maleMatch = recommendationFilter.includes(item.推奨度_男性);
+          if (femaleMatch || maleMatch) {
+            shouldInclude = true;
+          }
+        }
+
+        if (!shouldInclude) {
+          return false;
+        }
       }
     }
 
